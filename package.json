@@ -10,8 +10,12 @@
     "db:migrate": "tsx db/migrate.ts"
   },
   "dependencies": {
+    "@fastify/jwt": "^8.0.1",
     "@module-cms/sdk": "workspace:*",
+    "bullmq": "^5.19.0",
+    "dotenv": "^17.3.1",
     "drizzle-orm": "^0.38.3",
+    "fastify": "^4.28.0",
     "postgres": "^3.4.5",
     "zod": "^3.24.1"
   },

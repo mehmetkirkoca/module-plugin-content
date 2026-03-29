@@ -1,0 +1,43 @@
+services:
+  content-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cms_content
+    volumes:
+      - content-db-data:/var/lib/postgresql/data
+    networks:
+      - modu-internal
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  plugin-content:
+    build:
+      context: ${COMPOSE_PROJECT_ROOT}
+      dockerfile: plugins/content/Dockerfile
+    profiles:
+      - container
+    environment:
+      NODE_ENV: production
+      CONTENT_DATABASE_URL: postgresql://postgres:postgres@content-db:5432/cms_content
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      PLUGIN_PORT: 4001
+    depends_on:
+      content-db:
+        condition: service_healthy
+    networks:
+      - modu-internal
+    restart: unless-stopped
+
+volumes:
+  content-db-data:
+
+networks:
+  modu-internal:
+    external: true
+    name: modulecms_modu-internal
