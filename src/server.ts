@@ -9,6 +9,7 @@ import { PluginEventBus } from './lib/event-bus.js';
 import { postsRoutes } from './api/posts.routes.js';
 import { categoriesRoutes } from './api/categories.routes.js';
 import { registerUserHandlers } from './handlers/user-updated.handler.js';
+import { settingsRepository } from './repositories/settings.repository.js';
 import type { AppContext } from '@module-cms/sdk';
 
 const PORT        = parseInt(process.env.PLUGIN_PORT  ?? '4001', 10);
@@ -38,11 +39,7 @@ async function main() {
       async getUserRoles()    { return []; },
     },
     db: {},
-    settings: {
-      async get()    { return null; },
-      async set()    {},
-      async getAll() { return {} as never; },
-    },
+    settings: settingsRepository,
     logger: {
       info:  (msg, data) => console.info(`[content] ${msg}`, data ?? ''),
       warn:  (msg, data) => console.warn(`[content] ${msg}`, data ?? ''),
